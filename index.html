@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>משימות ר.ש</title>
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="משימות">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f8; --card:#ffffff; --text:#16202c; --muted:#677385; --line:#e2e7ee;
+  --brand:#1e3a5f; --brand2:#2d5a8e; --accent:#2f6fd6; --accent-soft:#e6eefb;
+  --danger:#c93a3a; --danger-soft:#fbe9e9; --warn:#c77a0a; --warn-soft:#fdf1dc;
+  --ok:#1f8a55; --ok-soft:#e2f4ea; --shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f141b; --card:#18202b; --text:#e8edf3; --muted:#93a0b2; --line:#2a3543;
+    --brand:#14263d; --brand2:#1f3b5e; --accent:#6aa0f5; --accent-soft:#1d2d45;
+    --danger:#ef7474; --danger-soft:#3a2023; --warn:#f0b04f; --warn-soft:#3a2e1a;
+    --ok:#5cc98f; --ok-soft:#183126; --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Heebo,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* כותרת */
+header{background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 14px;position:sticky;top:0;z-index:20}
+.hrow{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+.htitle{flex:1;min-width:0}
+.htitle h1{margin:0;font-size:20px;font-weight:700}
+.htitle .sub{font-size:13px;opacity:.75;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#5cc98f;display:inline-block}
+.dot.busy{background:#f0b04f}.dot.err{background:#ef7474}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:20px;height:20px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--brand);font-weight:700;display:grid;place-items:center;border:0;cursor:pointer;font-size:15px}
+
+main{max-width:760px;margin:0 auto;padding:14px 16px calc(100px + env(safe-area-inset-bottom))}
+
+/* מונים */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.active{border-color:var(--accent);background:var(--accent-soft)}
+.stat.late b{color:var(--danger)}.stat.today b{color:var(--warn)}.stat.done b{color:var(--ok)}
+
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:500}
+.seg button.on{background:var(--accent);color:#fff}
+
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.filters input,.filters select{flex:1;min-width:0;height:42px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px}
+.filters select{flex:0 0 40%}
+
+/* רשימה */
+.group{font-size:13px;color:var(--muted);font-weight:600;margin:16px 4px 8px}
+.task{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:var(--shadow);cursor:pointer;position:relative;overflow:hidden}
+.task.p-high::before{content:"";position:absolute;inset:0 0 0 auto;width:4px;background:var(--danger)}
+.chk{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;margin-top:1px;padding:0}
+.chk svg{width:14px;height:14px;opacity:0}
+.task.done .chk{background:var(--ok);border-color:var(--ok)}
+.task.done .chk svg{opacity:1;color:#fff}
+.task.done .ttl{text-decoration:line-through;color:var(--muted)}
+.tbody{flex:1;min-width:0}
+.ttl{font-weight:600;line-height:1.35;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:12.5px;color:var(--muted);align-items:center}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 9px;font-weight:500}
+.tag.prog{background:var(--warn-soft);color:var(--warn)}
+.due.late{color:var(--danger);font-weight:600}.due.today{color:var(--warn);font-weight:600}
+.cm{display:inline-flex;align-items:center;gap:3px}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+
+.fab{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:18px;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(47,111,214,.4);cursor:pointer;display:grid;place-items:center;z-index:25}
+.fab svg{width:28px;height:28px}
+
+/* חלון עריכה */
+.backdrop{position:fixed;inset:0;background:rgba(10,15,25,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.backdrop{align-items:center}.sheet{border-radius:20px}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sheet h2{margin:0 0 12px;font-size:19px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:500}
+.inp{width:100%;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px}
+textarea.inp{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;cursor:pointer}
+.row2 .chips{flex-wrap:nowrap;gap:4px}
+.row2 .chips button{flex:1;padding:7px 4px;font-size:14px;min-height:44px}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.actions{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;height:48px;border-radius:12px;border:0;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.btn.sec{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.btn.del{flex:0 0 auto;padding:0 16px;background:var(--danger-soft);color:var(--danger)}
+.info{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.6}
+.comments{margin-top:6px}
+.cmt{background:var(--bg);border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:14px}
+.cmt small{color:var(--muted);display:block;font-size:12px}
+.addc{display:flex;gap:8px}
+.addc .inp{flex:1}
+.addc .btn{flex:0 0 auto;padding:0 16px;height:44px}
+
+/* כניסה */
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--brand);color:#fff}
+.login img{width:84px;height:84px;border-radius:22px;margin-bottom:16px}
+.login h1{margin:0 0 6px;font-size:26px}
+.login p{opacity:.8;margin:0 0 24px;max-width:320px;line-height:1.5}
+.login .btn{max-width:300px;width:100%;background:#fff;color:var(--brand)}
+.banner{background:var(--warn-soft);color:var(--warn);font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:12px;line-height:1.5}
+
+.toast{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#16202c;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+
+<!-- מסך כניסה -->
+<section id="loginView" class="login hidden">
+  <img src="icon.svg" alt="">
+  <h1>משימות ר.ש מהנדסים</h1>
+  <p>ניהול ומעקב משימות לצוות. הנתונים נשמרים ב-OneDrive של החברה.</p>
+  <button class="btn" id="loginBtn">כניסה עם חשבון החברה</button>
+  <p id="loginErr" style="margin-top:16px;font-size:14px"></p>
+</section>
+
+<!-- האפליקציה -->
+<section id="appView" class="hidden">
+  <header>
+    <div class="hrow">
+      <div class="htitle">
+        <h1>משימות</h1>
+        <div class="sub"><span class="dot" id="syncDot"></span><span id="syncText">מסונכרן</span></div>
+      </div>
+      <button class="iconbtn" id="refreshBtn" title="רענון" aria-label="רענון">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <button class="avatar" id="meBtn" title="משתמש"></button>
+    </div>
+  </header>
+  <main>
+    <div id="demoBanner" class="banner hidden">מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה. כדי לחבר ל-OneDrive יש למלא את clientId בקובץ config.js.</div>
+    <div class="stats">
+      <div class="stat" data-f="open"><b id="sOpen">0</b><span>פתוחות</span></div>
+      <div class="stat late" data-f="late"><b id="sLate">0</b><span>באיחור</span></div>
+      <div class="stat today" data-f="today"><b id="sToday">0</b><span>להיום</span></div>
+      <div class="stat done" data-f="done"><b id="sDone">0</b><span>הושלמו</span></div>
+    </div>
+    <div class="seg" id="scopeSeg">
+      <button data-s="mine" class="on">המשימות שלי</button>
+      <button data-s="all">כל הצוות</button>
+    </div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="חיפוש…">
+      <select id="projFilter"></select>
+    </div>
+    <div id="list"></div>
+  </main>
+  <button class="fab" id="addBtn" aria-label="משימה חדשה">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+</section>
+
+<!-- חלון משימה -->
+<div class="backdrop hidden" id="sheetWrap">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <h2 id="sheetTitle">משימה חדשה</h2>
+    <label for="fTitle">מה צריך לעשות?</label>
+    <input class="inp" id="fTitle" placeholder="למשל: להגיש כתב כמויות למוריה">
+    <div class="row2">
+      <div>
+        <label for="fProject">פרויקט</label>
+        <select class="inp" id="fProject"></select>
+      </div>
+      <div>
+        <label for="fAssignee">אחראי</label>
+        <select class="inp" id="fAssignee"></select>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="fDue">תאריך יעד</label>
+        <input class="inp" id="fDue" type="date">
+      </div>
+      <div>
+        <label>עדיפות</label>
+        <div class="chips" id="fPriority">
+          <button data-v="high">גבוהה</button><button data-v="normal">רגילה</button><button data-v="low">נמוכה</button>
+        </div>
+      </div>
+    </div>
+    <label>סטטוס</label>
+    <div class="chips" id="fStatus">
+      <button data-v="open">פתוחה</button><button data-v="progress">בביצוע</button><button data-v="done">הושלמה</button>
+    </div>
+    <label for="fNotes">הערות</label>
+    <textarea class="inp" id="fNotes" placeholder="פרטים נוספים, קישורים, מספרי תוכניות…"></textarea>
+
+    <div id="commentsBox" class="hidden">
+      <label>עדכונים ותגובות</label>
+      <div class="comments" id="comments"></div>
+      <div class="addc">
+        <input class="inp" id="newComment" placeholder="הוספת עדכון…">
+        <button class="btn" id="addCommentBtn">שלח</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="saveBtn">שמירה</button>
+      <button class="btn sec" id="cancelBtn">ביטול</button>
+      <button class="btn del hidden" id="deleteBtn">מחיקה</button>
+    </div>
+    <div class="info" id="taskInfo"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js"></script>
+<script>
+"use strict";
+const CFG = window.APP_CONFIG || {};
+const DEMO = !CFG.clientId;
+const SCOPES = ["User.Read", "Files.ReadWrite.All"];
+const GRAPH = "https://graph.microsoft.com/v1.0";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+const PRIORITY = { high: "גבוהה", normal: "רגילה", low: "נמוכה" };
+const STATUS = { open: "פתוחה", progress: "בביצוע", done: "הושלמה" };
+const NEW_PROJECT = "__new__";
+const OTHER_PERSON = "__other__";
+
+let pca = null, account = null;
+let me = { email: "", name: "" };
+let state = { data: { version: 1, projects: ["כללי"], people: [], tasks: [] }, etag: null };
+let ui = { scope: "mine", stat: "open", project: "", q: "" };
+let editing = null; // משימה בעריכה
+let form = { priority: "normal", status: "open" };
+
+/* ---------- כלים ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const nowIso = () => new Date().toISOString();
+const lc = s => (s || "").toLowerCase();
+function fmtDate(s) {
+  if (!s) return "";
+  const t = todayStr();
+  if (s === t) return "היום";
+  const d = new Date(s + "T00:00:00"), n = new Date(t + "T00:00:00");
+  const diff = Math.round((d - n) / 86400000);
+  if (diff === 1) return "מחר";
+  if (diff === -1) return "אתמול";
+  return d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: d.getFullYear() === n.getFullYear() ? undefined : "2-digit" });
+}
+function fmtTime(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function personName(email) {
+  const p = state.data.people.find(x => lc(x.email) === lc(email));
+  return p ? p.name : (email || "");
+}
+function initials(name) {
+  const parts = (name || "?").trim().split(/\s+/);
+  return (parts[0][0] || "") + (parts[1] ? parts[1][0] : "");
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+}
+function setSync(kind, text) {
+  $("#syncDot").className = "dot" + (kind === "busy" ? " busy" : kind === "err" ? " err" : "");
+  $("#syncText").textContent = text;
+}
+
+/* ---------- אחסון: OneDrive דרך Microsoft Graph ---------- */
+async function getToken() {
+  try {
+    const r = await pca.acquireTokenSilent({ scopes: SCOPES, account });
+    return r.accessToken;
+  } catch (e) {
+    if (e instanceof window.msal.InteractionRequiredAuthError || (e && /interaction_required|login_required|consent_required/.test(e.errorCode || ""))) {
+      await pca.acquireTokenRedirect({ scopes: SCOPES, account });
+    }
+    throw e;
+  }
+}
+async function graph(path, opts = {}) {
+  const token = await getToken();
+  const res = await fetch(GRAPH + path, { ...opts, headers: { Authorization: "Bearer " + token, ...(opts.headers || {}) } });
+  return res;
+}
+function normalize(d) {
+  d = d && typeof d === "object" ? d : {};
+  d.projects = Array.isArray(d.projects) && d.projects.length ? d.projects : ["כללי"];
+  d.people = Array.isArray(d.people) ? d.people : [];
+  d.tasks = Array.isArray(d.tasks) ? d.tasks : [];
+  return d;
+}
+const store = {
+  async load() {
+    if (DEMO) {
+      let d; try { d = JSON.parse(localStorage.getItem("rs-tasks-demo") || "null"); } catch (e) { d = null; }
+      if (!d) { d = demoSeed(); try { localStorage.setItem("rs-tasks-demo", JSON.stringify(d)); } catch (e) {} }
+      return { data: normalize(d), etag: "demo" };
+    }
+    const meta = await graph(`/drives/${CFG.driveId}/items/${CFG.fileId}`);
+    if (meta.status === 403 || meta.status === 404) throw new Error("noaccess");
+    if (!meta.ok) throw new Error("load " + meta.status);
+    const m = await meta.json();
+    const res = await fetch(m["@microsoft.graph.downloadUrl"], { cache: "no-store" });
+    if (!res.ok) throw new Error("download " + res.status);
+    let text = await res.text();
+    text = text.replace(/^﻿/, "");
+    return { data: normalize(text.trim() ? JSON.parse(text) : {}), etag: m.eTag };
+  },
+  async save(data, etag) {
+    if (DEMO) { try { localStorage.setItem("rs-tasks-demo", JSON.stringify(data)); } catch (e) {} return "demo"; }
+    const res = await graph(`/drives/${CFG.driveId}/items/${CFG.fileId}/content`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "If-Match": etag },
+      body: JSON.stringify(data, null, 1)
+    });
+    if (res.status === 412 || res.status === 409) { const e = new Error("conflict"); e.conflict = true; throw e; }
+    if (!res.ok) throw new Error("save " + res.status);
+    const item = await res.json();
+    return item.eTag;
+  }
+};
+
+/* שינוי נתונים בטוח: קוראים את הגרסה העדכנית, מחילים את השינוי ושומרים.
+   אם מישהו אחר שמר באמצע – מנסים שוב, כך ששינויים של כמה אנשים לא דורסים זה את זה. */
+let queue = Promise.resolve();
+function mutate(fn, okMsg) {
+  queue = queue.then(async () => {
+    setSync("busy", "שומר…");
+    for (let attempt = 0; attempt < 6; attempt++) {
+      try {
+        const { data, etag } = await store.load();
+        fn(data);
+        const newTag = await store.save(data, etag);
+        state = { data, etag: newTag };
+        render();
+        setSync("ok", "נשמר " + new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }));
+        if (okMsg) toast(okMsg);
+        return;
+      } catch (e) {
+        if (e.conflict) { await new Promise(r => setTimeout(r, 300 + Math.random() * 700)); continue; }
+        console.error(e);
+        setSync("err", "שגיאה בשמירה");
+        toast("השמירה נכשלה. בדקו חיבור לאינטרנט ונסו שוב.");
+        await refresh(true);
+        return;
+      }
+    }
+    setSync("err", "שגיאה בשמירה");
+    toast("הקובץ עמוס כרגע. נסו שוב בעוד רגע.");
+  });
+  return queue;
+}
+
+async function refresh(silent) {
+  if (!silent) setSync("busy", "מרענן…");
+  try {
+    const r = await store.load();
+    state = r;
+    render();
+    setSync("ok", "מסונכרן " + new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }));
+  } catch (e) {
+    console.error(e);
+    if (e.message === "noaccess") {
+      setSync("err", "אין גישה לקובץ");
+      toast("אין לך הרשאה לקובץ המשימות. בקש מרועי לשתף איתך את התיקייה.");
+    } else {
+      setSync("err", "לא מחובר");
+    }
+  }
+}
+
+/* ---------- תצוגה ---------- */
+function classify(t) {
+  const today = todayStr();
+  if (t.status === "done") return "done";
+  if (t.due && t.due < today) return "late";
+  if (t.due === today) return "today";
+  return "open";
+}
+function scoped() {
+  return state.data.tasks.filter(t => ui.scope === "all" || lc(t.assignee) === lc(me.email) || (!t.assignee && lc(t.createdBy) === lc(me.email)));
+}
+function render() {
+  const base = scoped();
+  const c = { open: 0, late: 0, today: 0, done: 0 };
+  base.forEach(t => { const k = classify(t); if (k === "done") c.done++; else { c.open++; if (k === "late") c.late++; if (k === "today") c.today++; } });
+  $("#sOpen").textContent = c.open; $("#sLate").textContent = c.late; $("#sToday").textContent = c.today; $("#sDone").textContent = c.done;
+  $$(".stat").forEach(s => s.classList.toggle("active", s.dataset.f === ui.stat));
+
+  // פילטר פרויקטים
+  const pf = $("#projFilter"), cur = ui.project;
+  pf.innerHTML = `<option value="">כל הפרויקטים</option>` + state.data.projects.map(p => `<option ${p === cur ? "selected" : ""}>${esc(p)}</option>`).join("");
+
+  let items = base.filter(t => {
+    const k = classify(t);
+    if (ui.stat === "done" && k !== "done") return false;
+    if (ui.stat === "open" && k === "done") return false;
+    if (ui.stat === "late" && k !== "late") return false;
+    if (ui.stat === "today" && k !== "today") return false;
+    if (ui.project && t.project !== ui.project) return false;
+    if (ui.q) {
+      const hay = lc([t.title, t.notes, t.project, personName(t.assignee)].join(" "));
+      if (!hay.includes(lc(ui.q))) return false;
+    }
+    return true;
+  });
+  const pr = { high: 0, normal: 1, low: 2 };
+  items.sort((a, b) => {
+    if (ui.stat === "done") return (b.completedAt || b.updatedAt || "").localeCompare(a.completedAt || a.updatedAt || "");
+    const da = a.due || "9999", db = b.due || "9999";
+    return da.localeCompare(db) || (pr[a.priority] ?? 1) - (pr[b.priority] ?? 1) || (a.createdAt || "").localeCompare(b.createdAt || "");
+  });
+
+  const list = $("#list");
+  if (!items.length) {
+    const msg = { open: ["אין משימות פתוחות", "לחצו על + כדי להוסיף משימה"], late: ["אין משימות באיחור", "כל הכבוד!"], today: ["אין משימות להיום", ""], done: ["עדיין לא הושלמו משימות", ""] }[ui.stat];
+    list.innerHTML = `<div class="empty"><b>${msg[0]}</b>${msg[1]}</div>`;
+    return;
+  }
+  // קיבוץ לפי פרויקט כשמציגים את כל הפרויקטים
+  let html = "", lastGroup = null;
+  const groupBy = !ui.project && ui.stat !== "done";
+  if (groupBy) items.sort((a, b) => (a.project || "").localeCompare(b.project || "", "he") || 0);
+  for (const t of items) {
+    if (groupBy && t.project !== lastGroup) { html += `<div class="group">${esc(t.project || "ללא פרויקט")}</div>`; lastGroup = t.project; }
+    const k = classify(t);
+    const dueCls = k === "late" ? "late" : k === "today" ? "today" : "";
+    html += `<div class="task ${t.status === "done" ? "done" : ""} p-${t.priority || "normal"}" data-id="${esc(t.id)}">
+      <button class="chk" data-chk="${esc(t.id)}" aria-label="סימון כהושלמה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></button>
+      <div class="tbody">
+        <div class="ttl">${esc(t.title)}</div>
+        <div class="meta">
+          ${!groupBy && t.project ? `<span class="tag">${esc(t.project)}</span>` : ""}
+          ${t.status === "progress" ? `<span class="tag prog">בביצוע</span>` : ""}
+          ${t.due ? `<span class="due ${dueCls}">📅 ${fmtDate(t.due)}</span>` : ""}
+          ${ui.scope === "all" && t.assignee ? `<span>👤 ${esc(personName(t.assignee))}</span>` : ""}
+          ${t.priority === "high" ? `<span style="color:var(--danger);font-weight:600">דחוף</span>` : ""}
+          ${(t.comments || []).length ? `<span class="cm">💬 ${t.comments.length}</span>` : ""}
+        </div>
+      </div>
+    </div>`;
+  }
+  list.innerHTML = html;
+}
+
+/* ---------- טופס משימה ---------- */
+function fillSelects(t) {
+  const projects = [...state.data.projects];
+  if (t.project && !projects.includes(t.project)) projects.push(t.project);
+  $("#fProject").innerHTML = projects.map(p => `<option ${p === t.project ? "selected" : ""}>${esc(p)}</option>`).join("") + `<option value="${NEW_PROJECT}">+ פרויקט חדש…</option>`;
+  const people = [...state.data.people];
+  if (t.assignee && !people.some(p => lc(p.email) === lc(t.assignee))) people.push({ email: t.assignee, name: t.assignee });
+  $("#fAssignee").innerHTML = `<option value="">ללא</option>` + people.map(p => `<option value="${esc(p.email)}" ${lc(p.email) === lc(t.assignee) ? "selected" : ""}>${esc(p.name)}${lc(p.email) === lc(me.email) ? " (אני)" : ""}</option>`).join("") + `<option value="${OTHER_PERSON}">+ עובד אחר (לפי מייל)…</option>`;
+}
+function setChips(id, v) { $$(`#${id} button`).forEach(b => b.classList.toggle("on", b.dataset.v === v)); }
+function openSheet(task) {
+  editing = task ? JSON.parse(JSON.stringify(task)) : null;
+  const t = editing || { title: "", project: ui.project || state.data.projects[0] || "כללי", assignee: me.email, due: "", priority: "normal", status: "open", notes: "" };
+  $("#sheetTitle").textContent = editing ? "עריכת משימה" : "משימה חדשה";
+  $("#fTitle").value = t.title || "";
+  fillSelects(t);
+  $("#fDue").value = t.due || "";
+  $("#fNotes").value = t.notes || "";
+  form.priority = t.priority || "normal"; form.status = t.status || "open";
+  setChips("fPriority", form.priority); setChips("fStatus", form.status);
+  $("#deleteBtn").classList.toggle("hidden", !editing);
+  $("#commentsBox").classList.toggle("hidden", !editing);
+  renderComments();
+  $("#taskInfo").innerHTML = editing
+    ? `נוצרה ע״י ${esc(personName(t.createdBy))} · ${fmtTime(t.createdAt)}` + (t.updatedAt && t.updatedAt !== t.createdAt ? `<br>עודכנה לאחרונה ע״י ${esc(personName(t.updatedBy))} · ${fmtTime(t.updatedAt)}` : "")
+    : "";
+  $("#sheetWrap").classList.remove("hidden");
+  if (!editing) setTimeout(() => $("#fTitle").focus(), 50);
+}
+function closeSheet() { $("#sheetWrap").classList.add("hidden"); editing = null; $("#newComment").value = ""; }
+function renderComments() {
+  const cs = (editing && editing.comments) || [];
+  $("#comments").innerHTML = cs.length ? cs.map(c => `<div class="cmt"><small>${esc(c.name || personName(c.by))} · ${fmtTime(c.at)}</small>${esc(c.text)}</div>`).join("") : `<div class="info" style="margin:0 0 8px">אין עדיין עדכונים</div>`;
+}
+
+function saveFromForm() {
+  const title = $("#fTitle").value.trim();
+  if (!title) { toast("נא לכתוב מה צריך לעשות"); $("#fTitle").focus(); return; }
+  const project = $("#fProject").value;
+  const assignee = $("#fAssignee").value;
+  const now = nowIso();
+  const patch = { title, project, assignee, due: $("#fDue").value, priority: form.priority, status: form.status, notes: $("#fNotes").value.trim(), updatedBy: me.email, updatedAt: now };
+  const id = editing ? editing.id : uid();
+  const isNew = !editing;
+  // עדכון מיידי במסך, ואז שמירה ב-OneDrive
+  applyTaskPatch(state.data, id, patch, isNew, now);
+  render(); closeSheet();
+  mutate(d => applyTaskPatch(d, id, patch, isNew, now), isNew ? "המשימה נוספה" : "המשימה עודכנה");
+}
+function applyTaskPatch(d, id, patch, isNew, now) {
+  let t = d.tasks.find(x => x.id === id);
+  if (!t) {
+    if (!isNew) return; // נמחקה בינתיים ע״י מישהו אחר
+    t = { id, createdBy: me.email, createdAt: now, comments: [] };
+    d.tasks.push(t);
+  }
+  const wasDone = t.status === "done";
+  Object.assign(t, patch);
+  if (t.status === "done" && !wasDone) t.completedAt = now;
+  if (t.status !== "done") delete t.completedAt;
+  if (t.project && !d.projects.includes(t.project)) d.projects.push(t.project);
+}
+function toggleDone(id) {
+  const t = state.data.tasks.find(x => x.id === id);
+  if (!t) return;
+  const now = nowIso();
+  const patch = { status: t.status === "done" ? "open" : "done", updatedBy: me.email, updatedAt: now };
+  applyTaskPatch(state.data, id, patch, false, now); render();
+  mutate(d => applyTaskPatch(d, id, patch, false, now), patch.status === "done" ? "כל הכבוד! המשימה הושלמה ✓" : "המשימה נפתחה מחדש");
+}
+function deleteTask() {
+  if (!editing) return;
+  if (!confirm("למחוק את המשימה \"" + editing.title + "\"?")) return;
+  const id = editing.id;
+  state.data.tasks = state.data.tasks.filter(x => x.id !== id); render(); closeSheet();
+  mutate(d => { d.tasks = d.tasks.filter(x => x.id !== id); }, "המשימה נמחקה");
+}
+function addComment() {
+  const text = $("#newComment").value.trim();
+  if (!text || !editing) return;
+  const c = { id: uid(), by: me.email, name: me.name, at: nowIso(), text };
+  const id = editing.id;
+  editing.comments = [...(editing.comments || []), c];
+  $("#newComment").value = ""; renderComments();
+  const apply = d => { const t = d.tasks.find(x => x.id === id); if (t) { t.comments = t.comments || []; if (!t.comments.some(x => x.id === c.id)) t.comments.push(c); t.updatedBy = me.email; t.updatedAt = c.at; } };
+  apply(state.data); render();
+  mutate(apply, "העדכון נשמר");
+}
+
+/* ---------- אירועים ---------- */
+function bind() {
+  $$(".stat").forEach(s => s.onclick = () => { ui.stat = s.dataset.f; render(); });
+  $$("#scopeSeg button").forEach(b => b.onclick = () => { ui.scope = b.dataset.s; $$("#scopeSeg button").forEach(x => x.classList.toggle("on", x === b)); render(); });
+  $("#search").oninput = e => { ui.q = e.target.value; render(); };
+  $("#projFilter").onchange = e => { ui.project = e.target.value; render(); };
+  $("#list").onclick = e => {
+    const chk = e.target.closest("[data-chk]");
+    if (chk) { e.stopPropagation(); toggleDone(chk.dataset.chk); return; }
+    const card = e.target.closest(".task");
+    if (card) openSheet(state.data.tasks.find(t => t.id === card.dataset.id));
+  };
+  $("#addBtn").onclick = () => openSheet(null);
+  $("#cancelBtn").onclick = closeSheet;
+  $("#sheetWrap").onclick = e => { if (e.target.id === "sheetWrap") closeSheet(); };
+  $("#saveBtn").onclick = saveFromForm;
+  $("#deleteBtn").onclick = deleteTask;
+  $("#addCommentBtn").onclick = addComment;
+  $("#newComment").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addComment(); } };
+  $("#fTitle").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); saveFromForm(); } };
+  $$("#fPriority button").forEach(b => b.onclick = () => { form.priority = b.dataset.v; setChips("fPriority", form.priority); });
+  $$("#fStatus button").forEach(b => b.onclick = () => { form.status = b.dataset.v; setChips("fStatus", form.status); });
+  $("#fProject").onchange = e => {
+    if (e.target.value !== NEW_PROJECT) return;
+    const name = (prompt("שם הפרויקט החדש:") || "").trim();
+    const cur = { project: name || state.data.projects[0], assignee: $("#fAssignee").value };
+    if (name && !state.data.projects.includes(name)) state.data.projects.push(name);
+    fillSelects(cur);
+  };
+  $("#fAssignee").onchange = e => {
+    if (e.target.value !== OTHER_PERSON) return;
+    const email = (prompt("כתובת המייל של העובד (לדוגמה shai@rbsb.co.il):") || "").trim().toLowerCase();
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { fillSelects({ project: $("#fProject").value, assignee: "" }); return; }
+    const name = (prompt("שם העובד:") || "").trim() || email;
+    const person = { email, name };
+    if (!state.data.people.some(p => lc(p.email) === email)) {
+      state.data.people.push(person);
+      mutate(d => { if (!d.people.some(p => lc(p.email) === email)) d.people.push(person); });
+    }
+    fillSelects({ project: $("#fProject").value, assignee: email });
+  };
+  $("#refreshBtn").onclick = () => refresh();
+  $("#meBtn").onclick = () => {
+    if (DEMO) { toast("מצב הדגמה – " + me.name); return; }
+    if (confirm(`מחובר בתור ${me.name} (${me.email}).\nלהתנתק?`)) pca.logoutRedirect({ account });
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
+  setInterval(() => { if (!document.hidden && $("#sheetWrap").classList.contains("hidden")) refresh(true); }, (CFG.refreshSeconds || 30) * 1000);
+}
+
+/* ---------- הפעלה ---------- */
+function demoSeed() {
+  const t = todayStr(), d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  const mk = (title, project, due, priority, status, assignee) => ({ id: uid(), title, project, due, priority, status, assignee, notes: "", createdBy: "roie@rbsb.co.il", createdAt: nowIso(), updatedBy: "roie@rbsb.co.il", updatedAt: nowIso(), comments: [] });
+  return {
+    version: 1,
+    projects: ["כללי", "אקרשטיין", "הארלי", "וולקן", "זמיר גת", "מוריה", "עיריית ירושלים", "פסגות זיו", "קרן ראליטי"],
+    people: [{ email: "roie@rbsb.co.il", name: "רועי בדיחי" }, { email: "shai@rbsb.co.il", name: "שי" }],
+    tasks: [
+      mk("להגיש כתב כמויות מעודכן", "מוריה", t, "high", "open", "roie@rbsb.co.il"),
+      mk("סיור באתר עם המפקח", "הארלי", d(2), "normal", "progress", "roie@rbsb.co.il"),
+      mk("לבדוק חשבון חלקי 4 של הקבלן", "זמיר גת", d(-2), "high", "open", "roie@rbsb.co.il"),
+      mk("לתאם פגישה עם העירייה", "עיריית ירושלים", d(5), "normal", "open", "shai@rbsb.co.il"),
+      mk("להכין הצעת מחיר", "כללי", "", "low", "open", "shai@rbsb.co.il")
+    ]
+  };
+}
+
+async function startApp() {
+  $("#loginView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  $("#meBtn").textContent = initials(me.name);
+  $("#demoBanner").classList.toggle("hidden", !DEMO);
+  bind();
+  await refresh();
+  // רישום אוטומטי של המשתמש ברשימת העובדים
+  if (me.email && !state.data.people.some(p => lc(p.email) === lc(me.email))) {
+    const person = { email: me.email, name: me.name };
+    mutate(d => { if (!d.people.some(p => lc(p.email) === lc(person.email))) d.people.push(person); });
+  }
+}
+
+async function init() {
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (DEMO) { me = { email: "roie@rbsb.co.il", name: "רועי בדיחי" }; return startApp(); }
+  if (!window.msal) { $("#loginView").classList.remove("hidden"); $("#loginErr").textContent = "לא ניתן לטעון את רכיב ההתחברות. בדקו חיבור לאינטרנט."; return; }
+  pca = new window.msal.PublicClientApplication({
+    auth: { clientId: CFG.clientId, authority: "https://login.microsoftonline.com/" + (CFG.tenant || "organizations"), redirectUri: location.origin + location.pathname.replace(/index\.html$/, "") },
+    cache: { cacheLocation: "localStorage" }
+  });
+  await pca.initialize();
+  try {
+    const r = await pca.handleRedirectPromise();
+    if (r && r.account) pca.setActiveAccount(r.account);
+  } catch (e) {
+    console.error(e);
+    $("#loginErr").textContent = "ההתחברות נכשלה: " + (e.errorMessage || e.message || e);
+  }
+  account = pca.getActiveAccount() || pca.getAllAccounts()[0];
+  if (!account) {
+    $("#loginView").classList.remove("hidden");
+    $("#loginBtn").onclick = () => pca.loginRedirect({ scopes: SCOPES, prompt: "select_account" });
+    return;
+  }
+  pca.setActiveAccount(account);
+  me = { email: lc(account.username), name: account.name || account.username };
+  startApp();
+}
+init();
+</script>
+</body>
+</html>
